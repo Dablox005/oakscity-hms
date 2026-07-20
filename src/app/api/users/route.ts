@@ -9,11 +9,12 @@ import {
   updateReview,
 } from '@/libs/apis';
 
-export async function GET(req: Request, res: Response) {
+// Removed 'res: Response' parameter entirely to fix the Next.js compilation crash
+export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
 
   if (!session) {
-    return new NextResponse('Authentication Required', { status: 500 });
+    return new NextResponse('Authentication Required', { status: 401 }); // 401 is standard for Unauthenticated
   }
 
   const userId = session.user.id;
@@ -26,11 +27,12 @@ export async function GET(req: Request, res: Response) {
   }
 }
 
-export async function POST(req: Request, res: Response) {
+// Removed 'res: Response' parameter here as well
+export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
 
   if (!session) {
-    return new NextResponse('Authentication Required', { status: 500 });
+    return new NextResponse('Authentication Required', { status: 401 });
   }
 
   const { roomId, reviewText, ratingValue } = await req.json();
@@ -50,14 +52,14 @@ export async function POST(req: Request, res: Response) {
       data = await updateReview({
         reviewId: alreadyExists._id,
         reviewText,
-        userRating: ratingValue,
+        rating: ratingValue, // Updated key name from 'userRating' to 'rating' to match apis.ts definition
       });
     } else {
       data = await createReview({
         hotelRoomId: roomId,
         reviewText,
         userId,
-        userRating: ratingValue,
+        rating: ratingValue, // Updated key name from 'userRating' to 'rating' to match apis.ts definition
       });
     }
 

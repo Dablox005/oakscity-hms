@@ -75,10 +75,6 @@ export async function getRoomReviews(roomId: string) {
   return result;
 }
 
-// ==========================================
-// DATA MUTATIONS (Server-Only / Webhooks)
-// ==========================================
-
 export async function createBooking({
   userId,
   hotelRoomId,
@@ -104,4 +100,47 @@ export async function updateHotelRoom(hotelRoomId: string) {
     .patch(hotelRoomId)
     .set({ isBooked: true }) // Ensure 'isBooked' matches your specific Sanity schema field
     .commit();
+}
+
+export async function createReview({
+  userId,
+  hotelRoomId,
+  reviewText,
+  rating,
+}: {
+  userId: string;
+  hotelRoomId: string;
+  reviewText: string;
+  rating: number;
+}) {
+  const mutation = {
+    _type: 'review',
+    user: { _type: 'reference', _ref: userId },
+    hotelRoom: { _type: 'reference', _ref: hotelRoomId },
+    text: reviewText, // Make sure 'text' matches the exact field name in your Sanity schema
+    rating: Number(rating), // Double-checking it's stored as a number
+  };
+
+  const result = await sanityClientWrite.create(mutation);
+  return result;
+}
+
+export async function updateReview({
+  reviewId,
+  reviewText,
+  rating,
+}: {
+  reviewId: string;
+  reviewText: string;
+  rating: number;
+}) {
+  const result = await sanityClientWrite
+    .patch(reviewId)
+    .set({
+      text: reviewText, // Make sure 'text' matches your Sanity schema field name
+      rating: Number(rating),
+    })
+    .commit();
+    
+  return result;
 }
