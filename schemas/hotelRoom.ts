@@ -51,13 +51,13 @@ const hotelRoom = {
       name: 'images',
       title: 'Images',
       type: 'array',
+      /* 🚀 Native image array structure fixes the empty asset issue */
       of: [
         {
-          type: 'object',
-          fields: [
-            { name: 'url', type: 'url', title: 'URL' },
-            { name: 'file', type: 'file', title: 'File' },
-          ],
+          type: 'image',
+          options: {
+            hotspot: true,
+          },
         },
       ],
       validation: Rule =>
@@ -66,11 +66,11 @@ const hotelRoom = {
     defineField({
       name: 'coverImage',
       title: 'Cover Image',
-      type: 'object',
-      fields: [
-        { name: 'url', type: 'url', title: 'URL' },
-        { name: 'file', type: 'file', title: 'File' },
-      ],
+      /* 🚀 Clean native image type for straightforward frontend queries */
+      type: 'image',
+      options: {
+        hotspot: true,
+      },
       validation: Rule => Rule.required().error('Cover Image is required'),
     }),
     defineField({

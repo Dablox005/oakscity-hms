@@ -1,7 +1,29 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    domains: ['lh3.googleusercontent.com', 'images.unsplash.com'],
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'lh3.googleusercontent.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'images.unsplash.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'cdn.sanity.io',
+      },
+    ],
+  },
+  allowedDevOrigins: ['172.20.10.2'],
+  
+  // Force Webpack to treat argon2 as external for older Next.js compiler setups
+  webpack: (config, { isServer }) => {
+    if (isServer) {
+      config.externals.push('argon2');
+    }
+    return config;
   },
 };
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { use, useState } from 'react';
 import useSWR from 'swr';
 import { FaSignOutAlt } from 'react-icons/fa';
 import Image from 'next/image';
@@ -9,7 +10,6 @@ import { signOut } from 'next-auth/react';
 import { getUserBookings } from '@/libs/apis';
 import { User } from '@/models/user';
 import LoadingSpinner from '../../loading';
-import { useState } from 'react';
 import { BsJournalBookmarkFill } from 'react-icons/bs';
 import { GiMoneyStack } from 'react-icons/gi';
 import Table from '@/components/Table/Table';
@@ -18,10 +18,17 @@ import RatingModal from '@/components/RatingModal/RatingModal';
 import BackDrop from '@/components/BackDrop/BackDrop';
 import toast from 'react-hot-toast';
 
-const UserDetails = (props: { params: { id: string } }) => {
-  const {
-    params: { id: userId },
-  } = props;
+// Default placeholder image if the user does not have a profile picture
+const DEFAULT_AVATAR = '/images/default-avatar.png';
+
+interface PageProps {
+  params: Promise<{ id: string }>;
+}
+
+const UserDetails = (props: PageProps) => {
+  // Unwrap the dynamic params Promise for Next.js 15
+  const unwrappedParams = use(props.params);
+  const userId = unwrappedParams.id;
 
   const [currentNav, setCurrentNav] = useState<
     'bookings' | 'amount' | 'ratings'
@@ -41,7 +48,7 @@ const UserDetails = (props: { params: { id: string } }) => {
 
     if (!roomId) toast.error('Id not provided');
 
-    setIsSubmittingReview(true)
+    setIsSubmittingReview(true);
 
     try {
       const { data } = await axios.post('/api/users', {
@@ -89,19 +96,18 @@ const UserDetails = (props: { params: { id: string } }) => {
 
   if (loadingUserData) return <LoadingSpinner />;
   if (!userData) throw new Error('Cannot fetch data');
-  if (!userData) throw new Error('Cannot fetch data');
 
   return (
-    <div className='container mx-auto px-2 md:px-4 py10'>
+    <div className='container mx-auto px-2 md:px-4 py-10'>
       <div className='grid md:grid-cols-12 gap-10'>
         <div className='hidden md:block md:col-span-4 lg:col-span-3 shadow-lg h-fit sticky top-10 bg-[#eff0f2] text-black rounded-lg px-6 py-4'>
           <div className='md:w-[143px] w-28 h-28 md:h-[143px] mx-auto mb-5 rounded-full overflow-hidden'>
             <Image
-              src={userData.image}
-              alt={userData.name}
+              src={userData.image || DEFAULT_AVATAR}
+              alt={userData.name || 'User Profile'}
               width={143}
               height={143}
-              className='img scale-animation rounded-full'
+              className='img scale-animation rounded-full object-cover'
             />
           </div>
           <div className='font-normal py-4 text-left'>
@@ -124,13 +130,13 @@ const UserDetails = (props: { params: { id: string } }) => {
           <div className='flex items-center'>
             <h5 className='text-2xl font-bold mr-3'>Hello, {userData.name}</h5>
           </div>
-          <div className='md:hidden w-14 h-14 rounded-l-full overflow-hidden'>
+          <div className='md:hidden w-14 h-14 rounded-full overflow-hidden'>
             <Image
-              className='img scale-animation rounded-full'
+              className='img scale-animation rounded-full object-cover'
               width={56}
               height={56}
-              src={userData.image}
-              alt='User  Name'
+              src={userData.image || DEFAULT_AVATAR}
+              alt={userData.name || 'User Profile'}
             />
           </div>
           <p className='block w-fit md:hidden text-sm py-2'>

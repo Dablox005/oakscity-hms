@@ -3,8 +3,8 @@
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import useSWR from 'swr';
+import axios from 'axios'; // 🚀 Added Axios for HTTP network requests
 
-import { getRooms } from '@/libs/apis';
 import { Room } from '@/models/room';
 import Search from '@/components/Search/Search';
 import RoomCard from '@/components/RoomCard/RoomCard';
@@ -14,40 +14,51 @@ const Rooms = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const searchParams = useSearchParams();
 
+  // 1. Fix: Sync local state whenever URL search parameters change dynamically
   useEffect(() => {
-    const searchQuery = searchParams.get('searchQuery');
-    const roomType = searchParams.get('roomType');
+    const queryParam = searchParams.get('searchQuery');
+    const typeParam = searchParams.get('roomType');
 
-    if (roomType) setRoomTypeFilter(roomType);
-    if (searchQuery) setSearchQuery(searchQuery);
-  }, []);
+    // Default back to an empty string if the query parameter is omitted or empty
+    setRoomTypeFilter(typeParam || '');
+    setSearchQuery(queryParam || '');
+  }, [searchParams]);
 
+  // 🚀 Updated: Fetch data via HTTP from the local API route handler instead of the direct Sanity SDK
   async function fetchData() {
-    return getRooms();
+    const { data } = await axios.get<Room[]>('/api/hotelRooms');
+    return data;
   }
 
-  const { data, error, isLoading } = useSWR('get/hotelRooms', fetchData);
+  // 🚀 Updated: Sync the SWR cache key to the real internal API URL path
+  const { data, error, isLoading } = useSWR('/api/hotelRooms', fetchData);
 
   if (error) throw new Error('Cannot fetch data');
-  if (typeof data === 'undefined' && !isLoading)
+  
+  // 2. Fix: Ensure that a blank/empty data array is not treated as a network error
+  if (!data && !isLoading) {
     throw new Error('Cannot fetch data');
+  }
 
   const filterRooms = (rooms: Room[]) => {
     return rooms.filter(room => {
-      // Apply room type filter
+      // Safely check for valid room schema structure
+      const roomType = room.type || '';
+      const roomName = room.name || '';
 
+      // Apply room type filter
       if (
         roomTypeFilter &&
         roomTypeFilter.toLowerCase() !== 'all' &&
-        room.type.toLowerCase() !== roomTypeFilter.toLowerCase()
+        roomType.toLowerCase() !== roomTypeFilter.toLowerCase()
       ) {
         return false;
       }
 
-      //   Apply search query filter
+      // Apply search query filter safely
       if (
         searchQuery &&
-        !room.name.toLowerCase().includes(searchQuery.toLowerCase())
+        !roomName.toLowerCase().includes(searchQuery.toLowerCase())
       ) {
         return false;
       }
@@ -56,6 +67,7 @@ const Rooms = () => {
     });
   };
 
+  // Safe fallback to an empty array to prevent filtering undefined crashes
   const filteredRooms = filterRooms(data || []);
 
   return (
@@ -68,9 +80,15 @@ const Rooms = () => {
       />
 
       <div className='flex mt-20 justify-between flex-wrap'>
-        {filteredRooms.map(room => (
-          <RoomCard key={room._id} room={room} />
-        ))}
+        {filteredRooms.length > 0 ? (
+          filteredRooms.map(room => (
+            <RoomCard key={room._id} room={room} />
+          ))
+        ) : (
+          <div className="w-full text-center py-10 text-gray-500">
+            No rooms found matching your search criteria.
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,12 +1,5 @@
-type CoverImage = {
-  url: string;
-};
-
-export type Image = {
-  _key: string;
-  url: string;
-};
-
+// These helper types are no longer needed for the Room interface
+// since the data is now flat strings
 type Amenity = {
   _key: string;
   amenity: string;
@@ -20,11 +13,11 @@ type Slug = {
 
 export type Room = {
   _id: string;
-  coverImage: CoverImage;
+  coverImage: string;      // Changed from CoverImage to string
   description: string;
   dimension: string;
   discount: number;
-  images: Image[];
+  images: string[];        // Changed from Image[] to string[]
   isBooked: boolean;
   isFeatured: boolean;
   name: string;

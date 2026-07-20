@@ -1,5 +1,5 @@
-import { signUpHandler } from 'next-auth-sanity';
+import { signUpHandler } from "next-auth-sanity";
 
-import sanityClient from '@/libs/sanity';
+import { sanityClientWrite } from "@/libs/sanity";
 
-export const POST = signUpHandler(sanityClient);
+export const POST = signUpHandler(sanityClientWrite as any);

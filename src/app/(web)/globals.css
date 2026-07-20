@@ -1,6 +1,59 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* 🚀 Tell Tailwind v4 to handle manual dark mode toggling via the .dark class */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* OaksCity Hotel v4 Brand Theme Configuration */
+@theme {
+  --color-primary: #038C7F;
+  --color-secondary: #F2C641;
+  
+  --color-tertiary-dark: #F27405;
+  --color-tertiary-light: #F2C641;
+  
+  --color-cityview: #0F2A3D;
+  --color-cityview-light: #1F4A63;
+  
+  --font-poppins: var(--font-poppins), sans-serif;
+}
+
+/* ==========================================================================
+   GLOBAL BASE UX LAYER
+   ========================================================================== */
+@layer base {
+  /* Prevent system-wide focus lines from clashing with custom brand curves */
+  *:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 4px;
+    border-radius: 0.375rem;
+  }
+
+  /* Clear native mobile touch highlight overlays on iOS/Android */
+  button, a, input, select, textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Stabilize layout jumps on desktop when moving between short and long pages */
+  @media (min-width: 768px) {
+    html {
+      scrollbar-gutter: stable;
+    }
+  }
+
+  /* Keep typography sharp, crisp, and anti-aliased over deep dark surfaces */
+  .dark body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* ==========================================================================
+   UTILITY DESIGN PATTERNS
+   ========================================================================== */
 
 .img {
   @apply object-cover w-full h-full;
@@ -10,18 +63,98 @@
   @apply hover:scale-125 transition-all duration-700;
 }
 
+/* Smooth color morphing framework for dark mode toggles */
+.theme-transition {
+  transition: background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1), 
+              border-color 0.5s cubic-bezier(0.4, 0, 0.2, 1), 
+              text-shadow 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              color 0.3s ease;
+}
+
+/* Isolate nested container scroll bounds (drawers, dialogs, filters) */
+.scroll-lock-boundary {
+  overscroll-behavior: contain;
+}
+
+/* Base Mobile Styles */
 .btn-primary {
-  @apply px-6 md:px-[50px] lg:px-[72px] py-2 md:py-5 bg-primary rounded-lg md:rounded-2xl shadow-sm shadow-primary text-white font-bold text-base md:text-xl hover:scale-110 duration-300 transition-all;
+  @apply px-6 py-2 bg-primary rounded-lg shadow-sm shadow-primary text-white font-bold text-base hover:scale-110 duration-300 transition-all;
 }
 
 .btn-tertiary {
-  @apply px-6 md:px-[50px] lg:px-[72px] py-2 md:py-5 bg-tertiary-light rounded-lg md:rounded-2xl shadow-sm shadow-tertiary-light text-white font-bold text-base md:text-xl hover:scale-110 duration-300 transition-all;
+  @apply px-6 py-2 bg-tertiary-light rounded-lg shadow-sm shadow-tertiary-light text-white font-bold text-base hover:scale-110 duration-300 transition-all;
 }
 
 .font-heading {
-  @apply font-medium md:font-semibold md:text-6xl text-3xl;
+  @apply font-medium text-3xl font-poppins;
 }
 
 .font-normal {
-  @apply text-sm md:text-base;
+  @apply text-sm;
+}
+
+/* Medium Screens (md: 768px) */
+@media (min-width: 768px) {
+  .btn-primary {
+    @apply px-[50px] py-5 rounded-2xl text-xl;
+  }
+  .btn-tertiary {
+    @apply px-[50px] py-5 rounded-2xl text-xl;
+  }
+  .font-heading {
+    @apply font-semibold text-6xl;
+  }
+  .font-normal {
+    @apply text-base;
+  }
+}
+
+/* Large Screens (lg: 1024px) */
+@media (min-width: 1024px) {
+  .btn-primary {
+    @apply px-18;
+  }
+  .btn-tertiary {
+    @apply px-18;
+  }
+}
+
+/* ==========================================================================
+   CITYLIFE NIGHTLIFE DYNAMIC VFX
+   ========================================================================== */
+
+/* Starry Sky Vector Layer (Only active when .dark class is on <html>) */
+.dark .nightlife-stars {
+  background-image: 
+    radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
+    radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px),
+    radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 40px);
+  background-size: 550px 550px, 350px 350px, 250px 250px;
+  background-position: 0 0, 40px 60px, 130px 270px;
+  animation: starryShift 150s linear infinite;
+  opacity: 0.35;
+}
+
+/* Neon Glow Typography System */
+.neon-glow-teal {
+  text-shadow: 0 0 10px rgba(3, 140, 127, 0.6), 0 0 20px rgba(3, 140, 127, 0.3);
+}
+
+.dark .neon-glow-gold {
+  text-shadow: 0 0 8px rgba(242, 198, 65, 0.5), 0 0 20px rgba(242, 198, 65, 0.2);
+}
+
+/* Atmospheric Horizon City Ambient Glows */
+.city-horizon-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(130px);
+  pointer-events: none;
+  z-index: 1;
+  transition: all 0.7s ease-in-out;
+}
+
+@keyframes starryShift {
+  from { background-position: 0 0, 40px 60px, 130px 270px; }
+  to { background-position: 550px 1100px, 390px 760px, 380px 570px; }
 }

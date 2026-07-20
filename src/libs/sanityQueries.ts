@@ -4,34 +4,34 @@ export const getFeaturedRoomQuery = groq`*[_type == "hotelRoom" && isFeatured ==
     _id,
     description,
     discount,
-    images,
     isFeatured,
     name,
     price,
     slug,
-    coverImage
+    "coverImage": coverImage.file.asset->url,
+    "images": images[].asset->url
 }`;
 
 export const getRoomsQuery = groq`*[_type == "hotelRoom"] {
     _id, 
-    coverImage,
     description,
     dimension,
+    discount, 
     isBooked,
     isFeatured,
     name,
     price,
     slug,
-    type
+    type,
+    "coverImage": coverImage.file.asset->url
 }`;
 
+// 🚀 FIXED: Dropped the ".file" segment so it cleanly extracts the URL array strings
 export const getRoom = groq`*[_type == "hotelRoom" && slug.current == $slug][0] {
     _id,
-    coverImage,
     description,
     dimension,
     discount,
-    images,
     isBooked,
     isFeatured,
     name,
@@ -40,7 +40,9 @@ export const getRoom = groq`*[_type == "hotelRoom" && slug.current == $slug][0] 
     price,
     slug,
     specialNote,
-    type
+    type,
+    "coverImage": coverImage.file.asset->url,
+    "images": images[].asset->url
 }`;
 
 export const getUserBookingsQuery = groq`*[_type == 'booking' && user._ref == $userId] {
